@@ -1,0 +1,8 @@
+{
+  "name": "Bubble Shooter Arcade",
+  "description": "A dark, neon-themed HTML5 Bubble Shooter game with an offset hexagonal grid, realistic physics, flood-fill popping mechanics, floating drop physics, and synthesized sound effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

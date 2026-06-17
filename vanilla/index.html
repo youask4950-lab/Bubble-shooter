@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble Shooter - Retro Arcade Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sleek Arcade Top Banner -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">&#x1F3AE;</div>
+      <div class="logo-text">
+        <h1 style="color: #ffffff;">BUBBLE SHOOTER</h1>
+        <span class="logo-metadata">VANILLA HTML5 • CONSTANT 60 FPS ENGINE</span>
+      </div>
+    </div>
+
+    <div class="header-metrics">
+      <div class="header-metric-item">
+        <span class="pulse-dot"></span>
+        <span>SYNTH AUDIO: <strong style="color: #e5e7eb;">ACTIVE</strong></span>
+      </div>
+      <div class="header-metric-item">
+        <span style="color: #34d399;">⚙</span>
+        <span>GRID PHYSICS: <strong style="color: #e5e7eb;">HEXAGONAL</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Container -->
+  <main>
+    <!-- LEFT: Canvas Game Arena Frame -->
+    <div class="game-frame">
+      <!-- Game Control Header Info -->
+      <div class="game-control-header">
+        <div class="level-indicator">
+          <span style="color: #10b981; font-weight: 800;">●</span>
+          <span style="color: #d1d5db;" id="hud-level-indicator">LEVEL 1</span>
+        </div>
+        
+        <div class="control-buttons">
+          <button id="info-btn" class="control-btn" title="How to Play">&#x2753;</button>
+          <button id="sound-btn" class="control-btn" title="Toggle Sound">&#x1F50A;</button>
+          <button id="pause-btn" class="control-btn btn-accent" title="Pause Game">&#x23F8;</button>
+          <button id="reset-row-btn" class="control-btn btn-primary" title="Restart Game">&#x21BB;</button>
+        </div>
+      </div>
+
+      <!-- Canvas Window -->
+      <div class="canvas-container">
+        <canvas id="gameCanvas" width="540" height="640"></canvas>
+
+        <!-- Dynamic Game Screens Overlays inside canvas holder -->
+        
+        <!-- A. MAIN MENU OVERLAY -->
+        <div id="overlay-menu" class="game-overlay">
+          <div class="modal-card">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.25em; color: #22d3ee; margin-bottom: 0.25rem;">HTML5 Retro Sandbox</div>
+            <h1 class="overlay-title text-gradient">BUBBLE SHOOTER</h1>
+            <p class="overlay-desc">
+              Aim curved bouncing shots, collapse colored structures, drop floating bubble groups, and capture high scores.
+            </p>
+            <button id="btn-start" class="overlay-btn btn-rainbow">&#x25B6; START EXPLOSION</button>
+          </div>
+        </div>
+
+        <!-- B. INSTRUCTIONS HOW TO PLAY MODAL -->
+        <div id="overlay-instructions" class="game-overlay" style="display: none;">
+          <div class="modal-card" style="text-align: left;">
+            <h3 style="color: #38bdf8; font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem; text-align: center;">&#x2753; How To Play</h3>
+            <ul class="instructions-list">
+              <li>Move mouse pointer to <strong style="color: #ffffff;">AIM</strong> the shooter launcher. The aiming line reflects off side walls.</li>
+              <li><strong style="color: #ffffff;">CLICK</strong> to shoot your active colored bubble ball.</li>
+              <li>Match <strong style="color: #38bdf8;">3 or more</strong> bubbles of equivalent colors to <strong style="color: #34d399;">POP</strong> them from the grid!</li>
+              <li>Popping matches releases all <strong style="color: #fbbf24;">FLOATING</strong> bubbles beneath them for massive points multipliers!</li>
+              <li>Ceiling drops down by 1 row every 6 shots. Do not let bubbles lock below the <strong style="color: #f87171;">RED LIMIT LINE</strong>!</li>
+            </ul>
+            <button id="btn-dismiss-instructions" class="overlay-btn btn-rainbow" style="width: 100%; margin-top: 1.5rem; justify-content: center;">GOT IT, PLAY!</button>
+          </div>
+        </div>
+
+        <!-- C. PAUSED OVERLAY -->
+        <div id="overlay-paused" class="game-overlay" style="display: none;">
+          <div class="modal-card">
+            <h2 class="overlay-title" style="color: #fbbf24;">GAME PAUSED</h2>
+            <p class="overlay-desc" id="paused-metrics-txt">Current Score is 0 pts.</p>
+            <button id="btn-resume" class="overlay-btn" style="background-color: #fbbf24; color: #030712; font-weight: bold;">RESUME WAVE</button>
+          </div>
+        </div>
+
+        <!-- D. GAME OVER OVERLAY -->
+        <div id="overlay-gameover" class="game-overlay alert-red" style="display: none;">
+          <div class="modal-card" style="border-color: #f87171;">
+            <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">&#x1F480;</div>
+            <h2 class="overlay-title" style="color: #f87171;">GAME OVER</h2>
+            <p class="overlay-desc" id="gameover-metrics-txt">The bubbles crossed the limit threshold line!</p>
+            <button id="btn-restart-gameover" class="overlay-btn" style="background-color: #ffffff; color: #030712; font-weight: bold;">PLAY AGAIN</button>
+          </div>
+        </div>
+
+        <!-- E. VICTORY LEVEL CLEAR OVERLAY -->
+        <div id="overlay-victory" class="game-overlay alert-green" style="display: none;">
+          <div class="modal-card" style="border-color: #34d399;">
+            <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">&#x1F3C6;</div>
+            <h2 class="overlay-title" style="color: #34d399;">VICTORY SECURED!</h2>
+            <p class="overlay-desc" id="victory-metrics-txt">You fully cleared all bubble grids on screen.</p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <button id="btn-next-level" class="overlay-btn btn-rainbow" style="justify-content: center; width: 100%;">NEXT LEVEL WAVE</button>
+              <button id="btn-restart-victory" class="overlay-btn" style="background-color: #1f2937; color: #cbd5e1; font-weight: 700; justify-content: center;">RESET SCORE</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Console Analytics Sidebar dashboard -->
+    <div class="dashboard-column">
+      <!-- Live Metrics gauges -->
+      <div class="dash-card">
+        <div class="dash-header">
+          <h2>Arcade Console</h2>
+          <span class="badge">LIVE METRICS</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Current Score</span>
+            <span class="metric-value" id="val-score">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">All-time High</span>
+            <span class="metric-value cyan-accent" id="val-highscore">0</span>
+          </div>
+        </div>
+
+        <div class="panel-row-stats">
+          <div class="stat-line">
+            <span>Shots Launched:</span>
+            <span id="val-shots">0</span>
+          </div>
+          <div class="stat-line">
+            <span>Bubbles Popped:</span>
+            <span id="val-pops">0</span>
+          </div>
+          <div class="stat-line">
+            <span>Current Wave:</span>
+            <span id="val-wave">Wave 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color Registry -->
+      <div class="dash-card">
+        <div class="dash-header">
+          <h2>Active Targets</h2>
+        </div>
+        <p class="overlay-desc" style="margin-bottom: 0.75rem; text-align: left;">
+          Form identical matching patterns to break junctions and trigger dangling score multiplier cascades!
+        </p>
+        <div class="color-palette-tags">
+          <div class="color-tag"><span class="dot-color" style="background: #ff3366; box-shadow: 0 0 6px #ff3366;"></span>red</div>
+          <div class="color-tag"><span class="dot-color" style="background: #33ccff; box-shadow: 0 0 6px #33ccff;"></span>blue</div>
+          <div class="color-tag"><span class="dot-color" style="background: #39ff14; box-shadow: 0 0 6px #39ff14;"></span>green</div>
+          <div class="color-tag"><span class="dot-color" style="background: #fff700; box-shadow: 0 0 6px #fff700;"></span>yellow</div>
+          <div class="color-tag"><span class="dot-color" style="background: #b026ff; box-shadow: 0 0 6px #b026ff;"></span>purple</div>
+          <div class="color-tag"><span class="dot-color" style="background: #ff9933; box-shadow: 0 0 6px #ff9933;"></span>orange</div>
+        </div>
+      </div>
+
+      <!-- Quick Tips Sandbox -->
+      <div class="dash-card" style="background-color: rgba(17, 24, 39, 0.4); border-color: rgba(31, 41, 55, 0.4);">
+        <p style="font-size: 11px; color: #6b7280; line-height: 1.4;">
+          <strong>Tip:</strong> Rebounding off extreme left or right borders permits skilled angles to nest behind barrier shields. Sound is fully synthesized on the fly!
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Retro Footer -->
+  <footer>
+    <div>
+      &copy; 2026 Bubble Shooter Retro Arcade Standalone Layout. Pure vanilla JS &amp; Canvas.
+    </div>
+    <div class="footer-anchors">
+      <span style="color: #4f46e5; font-weight: bold;">CRAFTED FOR HTML5 CODESPACE</span>
+    </div>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
